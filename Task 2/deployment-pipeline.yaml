@@ -1,0 +1,122 @@
+name: Deployment Pipeline
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  download-image-tag:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.read.outputs.image_tag }}
+
+    steps:
+      - name: Download Image Tag Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: image-tag
+
+      - name: Read Image Tag
+        id: read
+        run: |
+          TAG=$(cat image-tag.txt)
+          echo "image_tag=$TAG" >> $GITHUB_OUTPUT
+
+
+  deploy-dev:
+    runs-on: ubuntu-latest
+    needs: download-image-tag
+
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ap-southeast-1
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-oidc-role
+
+      - name: Prepare Task Definition (DEV)
+        run: |
+          sed "s|IMAGE_TAG|${{ needs.download-image-tag.outputs.image_tag }}|g" ecs-taskdef-template.json \
+            > taskdef-dev.json
+
+      - name: Deploy to ECS DEV
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: taskdef-dev.json
+          service: solve-backend-dev
+          cluster: solve-cluster
+          wait-for-service-stability: true
+
+
+  approve-staging:
+    runs-on: ubuntu-latest
+    needs: deploy-dev
+    environment:
+      name: staging
+
+    steps:
+      - run: echo "Awaiting approval…"
+
+
+  deploy-staging:
+    runs-on: ubuntu-latest
+    needs: approve-staging
+
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ap-southeast-1
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-oidc-role
+
+      - name: Prepare Task Definition (Staging)
+        run: |
+          sed "s|IMAGE_TAG|${{ needs.download-image-tag.outputs.image_tag }}|g" ecs-taskdef-template.json \
+            > taskdef-staging.json
+
+      - name: Deploy to ECS Staging
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: taskdef-staging.json
+          service: solve-backend-staging
+          cluster: solve-cluster
+          wait-for-service-stability: true
+
+
+  approve-prod:
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    environment:
+      name: production
+
+    steps:
+      - run: echo "Awaiting approval…"
+
+
+  deploy-prod:
+    runs-on: ubuntu-latest
+    needs: approve-prod
+
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ap-southeast-1
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-oidc-role
+
+      - name: Prepare Task Definition (Prod)
+        run: |
+          sed "s|IMAGE_TAG|${{ needs.download-image-tag.outputs.image_tag }}|g" ecs-taskdef-template.json \
+            > taskdef-prod.json
+
+      - name: Deploy to ECS PROD
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: taskdef-prod.json
+          service: solve-backend-prod
+          cluster: solve-cluster
+          wait-for-service-stability: true
