@@ -18,13 +18,12 @@ terraform {
 }
 
 provider "aws" {
-  region  = "eu-north-1"
+  region  = var.aws_region
 
   default_tags {
     tags = {
-      Project   = "solve-intelligence"
+      Project   = "ECS app"
       ManagedBy = "Terraform"
-      Env       = "prod"
     }
   }
 }

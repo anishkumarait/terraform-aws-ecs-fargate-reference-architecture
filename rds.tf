@@ -19,7 +19,7 @@ resource "aws_db_subnet_group" "rds_subnets" {
 }
 
 resource "aws_rds_cluster" "cluster" {
-  cluster_identifier      = "${var.app_name}-${var.environment}-cluster"
+  cluster_identifier      = var.app_name
   engine                  = "aurora-postgresql"
   engine_version          = "17.6" 
   database_name           = "mydb"
@@ -34,7 +34,7 @@ resource "aws_rds_cluster" "cluster" {
 }
 
 resource "aws_rds_cluster_instance" "writer" {
-  identifier         = "${var.app_name}-${var.environment}-writer"
+  identifier         = "${var.app_name}-writer"
   cluster_identifier = aws_rds_cluster.cluster.id
   instance_class     = "db.r5.large"
   engine             = aws_rds_cluster.cluster.engine
@@ -44,7 +44,7 @@ resource "aws_rds_cluster_instance" "writer" {
 }
 
 resource "aws_rds_cluster_instance" "reader" {
-  identifier         = "${var.app_name}-${var.environment}-reader"
+  identifier         = "${var.app_name}-reader"
   cluster_identifier = aws_rds_cluster.cluster.id
   instance_class     = "db.r6g.large"
   engine             = aws_rds_cluster.cluster.engine

@@ -1,17 +1,12 @@
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
-# data "aws_secretsmanager_secret_version" "openai_secret_value" {
-#   secret_id = aws_secretsmanager_secret.openai_secret.id
-# }
-
 data "aws_vpc" "app_vpc" {
   filter {
     name   = "tag:Name"
-    values = ["app-vpc"]
+    values = [var.vpc_name]
   }
 }
-
 
 data "aws_subnets" "private" {
   filter {
@@ -26,12 +21,6 @@ data "aws_subnets" "public" {
     values = ["*public*"]
   }
 }
-
-# data "aws_acm_certificate" "ssl_cert" {
-#   domain   = "my-app.com"       
-#   statuses = ["ISSUED"]            
-# }
-
 
 data "aws_iam_policy_document" "ecs_task_assume_role" {
   statement {
@@ -54,33 +43,7 @@ data "aws_iam_policy_document" "ecs_task_policy" {
     ]
 
     resources = [
-      aws_secretsmanager_secret.openai_secret.arn,
       aws_secretsmanager_secret.rds_secret.arn
-    ]
-  }
-
-  statement {
-    sid     = "S3ListBucketAccess"
-    effect  = "Allow"
-    actions = [
-      "s3:ListBucket"
-    ]
-
-    resources = [
-      aws_s3_bucket.document_bucket.arn
-    ]
-  }
-
-  statement {
-    sid     = "S3AccessForDocuments"
-    effect  = "Allow"
-    actions = [
-      "s3:PutObject",
-      "s3:GetObject"
-    ]
-
-    resources = [
-      "${aws_s3_bucket.document_bucket.arn}/*"
     ]
   }
 
@@ -161,37 +124,3 @@ data "aws_iam_policy_document" "kms_policy" {
     resources = ["*"]
   }
 }
-
-data "aws_iam_policy_document" "document_bucket_policy" {
-  statement {
-    effect = "Allow"
-
-    principals {
-      type        = "AWS"
-      identifiers = [aws_iam_role.ecs_task_role.arn]
-    }
-
-    actions = [
-      "s3:GetObject",
-      "s3:PutObject"
-    ]
-
-    resources = ["${aws_s3_bucket.document_bucket.arn}/*"]
-  }
-
-  statement {
-    effect = "Allow"
-
-    principals {
-      type        = "AWS"
-      identifiers = [aws_iam_role.ecs_task_role.arn]
-    }
-
-    actions = [
-      "s3:ListBucket"
-    ]
-
-    resources = [aws_s3_bucket.document_bucket.arn]
-  }
-}
-

@@ -10,11 +10,11 @@ resource "aws_cloudwatch_metric_alarm" "ecs_high_cpu" {
   threshold           = 80
   alarm_description   = "Alarm if ECS service CPU > 80% for 10 minutes"
   dimensions = {
-    ClusterName = var.cluster_name
-    ServiceName = var.service_name
+    ClusterName = var.app_name
+    ServiceName = var.app_name
   }
 
-  alarm_actions       = [var.sns_topic_arn]
+  alarm_actions       = [aws_sns_topic.alarm_notifications.arn]
 }
 
 # CloudWatch alarm for high memory usage
@@ -29,11 +29,11 @@ resource "aws_cloudwatch_metric_alarm" "ecs_high_memory" {
   threshold           = 80
   alarm_description   = "Alarm if ECS service Memory > 80% for 10 minutes"
   dimensions = {
-    ClusterName = var.cluster_name
-    ServiceName = var.service_name
+    ClusterName = var.app_name
+    ServiceName = var.app_name
   }
 
-  alarm_actions       = [var.sns_topic_arn]
+  alarm_actions       = [aws_sns_topic.alarm_notifications.arn]
 }
 
 # CloudWatch alarm for high 5xx errors on ALB
@@ -48,10 +48,10 @@ resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
   threshold           = 10
   alarm_description   = "Alarm if ALB sees more than 10 5XX errors in 5 minutes"
   dimensions = {
-    LoadBalancer = var.alb_name
+    LoadBalancer = var.app_name
   }
 
-  alarm_actions       = [var.sns_topic_arn]
+  alarm_actions       = [aws_sns_topic.alarm_notifications.arn]
 }
 
 # CloudWatch alarm for high latency (ALB TargetResponseTime)
@@ -66,10 +66,10 @@ resource "aws_cloudwatch_metric_alarm" "alb_high_latency" {
   threshold           = 2
   alarm_description   = "Alarm if average response time > 2 seconds for 10 minutes"
   dimensions = {
-    LoadBalancer = var.alb_name
+    LoadBalancer = var.app_name
   }
 
-  alarm_actions       = [var.sns_topic_arn]
+  alarm_actions       = [aws_sns_topic.alarm_notifications.arn]
 }
 
 # Aurora CPU Utilization Alarm
@@ -84,10 +84,10 @@ resource "aws_cloudwatch_metric_alarm" "aurora_high_cpu" {
   threshold           = 80
   alarm_description   = "Alarm if Aurora cluster CPU exceeds 80% for 10 minutes"
   dimensions = {
-    DBClusterIdentifier = var.aurora_cluster_id
+    DBClusterIdentifier = var.app_name
   }
 
-  alarm_actions = [var.sns_topic_arn]
+  alarm_actions = [aws_sns_topic.alarm_notifications.arn]
 }
 
 # Aurora Database Connections Alarm
@@ -102,8 +102,8 @@ resource "aws_cloudwatch_metric_alarm" "aurora_high_connections" {
   threshold           = 80
   alarm_description   = "Alarm if Aurora cluster connections exceed 80 for 10 minutes"
   dimensions = {
-    DBClusterIdentifier = var.aurora_cluster_id
+    DBClusterIdentifier = var.app_name
   }
 
-  alarm_actions = [var.sns_topic_arn]
+  alarm_actions = [aws_sns_topic.alarm_notifications.arn]
 }

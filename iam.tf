@@ -1,5 +1,5 @@
 resource "aws_iam_role" "ecs_task_role" {
-  name               = "${var.app_name}-${var.environment}-ecs-task-role"
+  name               = "${var.app_name}-ecs-task-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_task_assume_role.json
   description        = "IAM role assumed by ECS tasks to access AWS resources"
 }
@@ -11,7 +11,7 @@ resource "aws_iam_role_policy" "ecs_task_policy" {
 }
 
 resource "aws_iam_role" "ecs_task_execution_role" {
-  name = "${var.app_name}-${var.environment}-ecs-exec-role"
+  name = "${var.app_name}-ecs-exec-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_task_assume_role.json
 }
 
