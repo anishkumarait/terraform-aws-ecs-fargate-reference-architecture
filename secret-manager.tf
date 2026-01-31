@@ -1,9 +1,3 @@
-resource "aws_secretsmanager_secret" "openai_secret" {
-  name       = "${var.app_name}-openai"
-  description = "OpenAI API key for backend use"
-  kms_key_id = aws_kms_key.cmk.arn
-}
-
 resource "aws_secretsmanager_secret" "rds_secret" {
   name       = "${var.app_name}-rds"
   description = "RDS credentials"

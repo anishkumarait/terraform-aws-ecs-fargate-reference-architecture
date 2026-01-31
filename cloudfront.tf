@@ -68,7 +68,7 @@ resource "aws_cloudfront_distribution" "frontend_cdn" {
   }
 
   viewer_certificate {
-    acm_certificate_arn = "arn:aws:acm:us-east-1:291393993528:certificate/70de62d4-5486-433a-963a-0913500a1c00"
+    acm_certificate_arn = var.cloudfront_certificate
     ssl_support_method  = "sni-only"
   }
 

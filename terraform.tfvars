@@ -1,0 +1,13 @@
+aws_region = ""
+cloudfront_certificate = ""
+vpc_name = ""
+ELB_certificate = ""
+app_name = ""
+cpu = ""
+memory = ""
+container_name = ""
+container_port =
+task_count =
+max_capacity =
+min_capacity = 
+email = ""
